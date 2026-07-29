@@ -6,6 +6,12 @@ const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
 const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey);
 
+function getEmbeddedReviews(dimensions: unknown): any[] {
+  if (!dimensions || typeof dimensions !== 'object' || Array.isArray(dimensions)) return [];
+  const reviews = (dimensions as Record<string, unknown>).customer_reviews;
+  return Array.isArray(reviews) ? reviews : [];
+}
+
 export async function POST(request: Request) {
   try {
     const { productId, productSlug, author, rating, comment, images } = await request.json();
@@ -14,20 +20,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // 1. Fetch current reviews and product name for SEO
-    const query = productId 
-      ? supabaseAdmin.from('products').select('id, name, reviews').eq('id', productId)
-      : supabaseAdmin.from('products').select('id, name, reviews').eq('slug', productSlug);
+    // Reviews are stored in dimensions.customer_reviews (products.reviews column
+    // was never migrated). Prefer slug — stable across environments.
+    let query = supabaseAdmin.from('products').select('id, name, dimensions');
+    query = productSlug ? query.eq('slug', productSlug) : query.eq('id', productId);
 
-    const { data: product, error: fetchError } = await query.single();
+    const { data: product, error: fetchError } = await query.maybeSingle();
 
     if (fetchError || !product) {
+      console.error('Review product lookup failed:', fetchError);
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    const currentReviews = Array.isArray(product.reviews) ? product.reviews : [];
+    const dimensions =
+      product.dimensions && typeof product.dimensions === 'object' && !Array.isArray(product.dimensions)
+        ? { ...(product.dimensions as Record<string, unknown>) }
+        : {};
 
-    // 2. Format new review
+    const currentReviews = getEmbeddedReviews(dimensions);
+
     const newReview = {
       id: `rev_${Date.now()}`,
       author,
@@ -35,19 +46,21 @@ export async function POST(request: Request) {
       comment,
       images: images || [],
       date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-      // SEO Alt Tags based on context
       imageAlts: images?.map(() => `Custom ${product.name || 'Engraving Nation'} emblem review photo by ${author}`) || []
     };
 
-    // 3. Update the JSONB column
     const { error: updateError } = await supabaseAdmin
       .from('products')
       .update({
-        reviews: [newReview, ...currentReviews]
+        dimensions: {
+          ...dimensions,
+          customer_reviews: [newReview, ...currentReviews],
+        },
       })
       .eq('id', product.id);
 
     if (updateError) {
+      console.error('Review update failed:', updateError);
       return NextResponse.json({ error: 'Failed to update reviews' }, { status: 500 });
     }
 

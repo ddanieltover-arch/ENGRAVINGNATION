@@ -11,33 +11,11 @@ interface Review {
   author: string;
   rating: number;
   date: string;
+  title?: string;
   comment?: string;
   text?: string;
+  verified?: boolean;
 }
-
-const mockReviews: Review[] = [
-  {
-    id: 1,
-    author: "James T.",
-    rating: 5,
-    date: "March 15, 2024",
-    comment: "Absolutely stunning work! The engraving detail on my GMC emblem is far better than I expected. Worth every penny."
-  },
-  {
-    id: 2,
-    author: "Sarah M.",
-    rating: 5,
-    date: "February 28, 2024",
-    comment: "The finish is perfect. I went with Gloss Black and it looks incredible on my Silverado. Fast shipping too!"
-  },
-  {
-    id: 3,
-    author: "Robert L.",
-    rating: 4,
-    date: "January 12, 2024",
-    comment: "Great quality. The custom text was exactly as requested. Only reason for 4 stars is I wish there were more finish options, but the black is sleek."
-  }
-];
 
 interface ProductTabsProps {
   productId: string;
@@ -53,7 +31,7 @@ export default function ProductTabs({ productId, productSlug, productName, descr
   const [localReviews, setLocalReviews] = useState<Review[]>(reviews || []);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  const displayReviews = localReviews.length > 0 ? localReviews : mockReviews;
+  const displayReviews = localReviews;
   
   const handleReviewSuccess = (newReview: any) => {
     setLocalReviews(prev => [newReview, ...prev]);
@@ -62,7 +40,7 @@ export default function ProductTabs({ productId, productSlug, productName, descr
   // Calculate average rating if we have reviews
   const averageRating = displayReviews.length > 0 
     ? (displayReviews.reduce((sum, r) => sum + r.rating, 0) / displayReviews.length).toFixed(1)
-    : "5.0";
+    : null;
 
   const formatDescription = (text: string) => {
     if (!text) return <p className="text-white/70 leading-relaxed text-lg font-light">No description available for this product.</p>;
@@ -209,11 +187,17 @@ export default function ProductTabs({ productId, productSlug, productName, descr
           <div className="space-y-6">
             <div className="flex items-center justify-between mb-8 px-4">
               <div>
-                <div className="text-4xl font-heading font-black text-white leading-none mb-2">{averageRating}</div>
-                <div className="flex gap-1 text-brand-gold mb-1">
-                  {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} fill={i <= Math.round(Number(averageRating)) ? "currentColor" : "none"} />)}
-                </div>
-                <div className="text-[10px] text-white/30 uppercase tracking-widest">Based on {displayReviews.length} reviews</div>
+                {averageRating ? (
+                  <>
+                    <div className="text-4xl font-heading font-black text-white leading-none mb-2">{averageRating}</div>
+                    <div className="flex gap-1 text-brand-gold mb-1">
+                      {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} fill={i <= Math.round(Number(averageRating)) ? "currentColor" : "none"} />)}
+                    </div>
+                    <div className="text-[10px] text-white/30 uppercase tracking-widest">Based on {displayReviews.length} reviews</div>
+                  </>
+                ) : (
+                  <div className="text-sm text-white/40 font-light">No reviews yet</div>
+                )}
               </div>
               <button 
                 onClick={() => setIsModalOpen(true)}
@@ -224,43 +208,52 @@ export default function ProductTabs({ productId, productSlug, productName, descr
             </div>
             
             <div className="grid grid-cols-1 gap-6">
-              {displayReviews.map((review: any, idx) => (
-                <div key={review.id || idx} className="glass-card p-6 md:p-8">
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <h4 className="font-bold text-white mb-1">{review.author}</h4>
-                      <div className="flex gap-0.5 text-brand-gold">
-                        {[1, 2, 3, 4, 5].map((i) => (
-                          <Star key={i} size={12} fill={i <= review.rating ? "currentColor" : "none"} />
+              {displayReviews.length === 0 ? (
+                <div className="glass-card p-8 text-center text-white/40 font-light">
+                  Be the first to leave a review for this product.
+                </div>
+              ) : (
+                displayReviews.map((review: any, idx) => (
+                  <div key={review.id || idx} className="glass-card p-6 md:p-8">
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h4 className="font-bold text-white mb-1">{review.author}</h4>
+                        <div className="flex gap-0.5 text-brand-gold">
+                          {[1, 2, 3, 4, 5].map((i) => (
+                            <Star key={i} size={12} fill={i <= review.rating ? "currentColor" : "none"} />
+                          ))}
+                        </div>
+                      </div>
+                      <span className="text-[10px] text-white/20 uppercase tracking-widest">{review.date}</span>
+                    </div>
+                    {review.title && (
+                      <p className="text-white font-medium mb-3">{review.title}</p>
+                    )}
+                    {(review.comment || review.text) && (
+                      <p className="text-white/60 font-light leading-relaxed italic mb-6">"{review.comment || review.text}"</p>
+                    )}
+
+                    {/* Photo Gallery */}
+                    {review.images && review.images.length > 0 && (
+                      <div className="flex flex-wrap gap-3 mt-4">
+                        {review.images.map((img: string, i: number) => (
+                          <div 
+                            key={i} 
+                            className="relative w-20 h-20 md:w-24 md:h-24 rounded-xl overflow-hidden border border-white/5 group bg-white/5 hover:border-brand-gold/30 transition-all cursor-zoom-in"
+                          >
+                            <Image 
+                              src={img} 
+                              alt={review.imageAlts?.[i] || `Review photo ${i + 1} by ${review.author}`}
+                              fill 
+                              className="object-cover group-hover:scale-110 transition-transform duration-500" 
+                            />
+                          </div>
                         ))}
                       </div>
-                    </div>
-                    <span className="text-[10px] text-white/20 uppercase tracking-widest">{review.date}</span>
+                    )}
                   </div>
-                  {(review.comment || review.text) && (
-                    <p className="text-white/60 font-light leading-relaxed italic mb-6">"{review.comment || review.text}"</p>
-                  )}
-
-                  {/* Photo Gallery */}
-                  {review.images && review.images.length > 0 && (
-                    <div className="flex flex-wrap gap-3 mt-4">
-                      {review.images.map((img: string, i: number) => (
-                        <div 
-                          key={i} 
-                          className="relative w-20 h-20 md:w-24 md:h-24 rounded-xl overflow-hidden border border-white/5 group bg-white/5 hover:border-brand-gold/30 transition-all cursor-zoom-in"
-                        >
-                          <Image 
-                            src={img} 
-                            alt={review.imageAlts?.[i] || `Review photo ${i + 1} by ${review.author}`}
-                            fill 
-                            className="object-cover group-hover:scale-110 transition-transform duration-500" 
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
+                ))
+              )}
             </div>
 
 

@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS products (
     tags TEXT[] DEFAULT '{}',
     source_id TEXT DEFAULT '',
     source_url TEXT DEFAULT '',
+    reviews JSONB DEFAULT '[]'::jsonb,
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );

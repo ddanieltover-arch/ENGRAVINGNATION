@@ -12,8 +12,29 @@ type Message = {
   products?: any[];
 };
 
-export default function ChatConcierge() {
-  const [isOpen, setIsOpen] = useState(false);
+type ChatConciergeProps = {
+  isOpen?: boolean;
+  onClose?: () => void;
+  hideFab?: boolean;
+};
+
+export default function ChatConcierge({
+  isOpen: controlledOpen,
+  onClose,
+  hideFab = false,
+}: ChatConciergeProps = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const isOpen = isControlled ? controlledOpen : internalOpen;
+
+  const setOpen = (open: boolean) => {
+    if (isControlled) {
+      if (!open) onClose?.();
+      return;
+    }
+    setInternalOpen(open);
+  };
+
   const [messages, setMessages] = useState<Message[]>([
     { id: 1, role: 'concierge', text: 'Welcome to Engraving Nation! 🛠️ What kind of vehicle are you building?' }
   ]);
@@ -65,17 +86,19 @@ export default function ChatConcierge() {
 
   return (
     <>
-      {/* Floating Action Button */}
-      <button 
-        onClick={() => setIsOpen(true)}
-        className={`fixed bottom-6 right-6 z-50 p-4 bg-yellow-500 text-black rounded-full shadow-2xl hover:scale-105 transition-transform duration-300 ${isOpen ? 'hidden' : 'block'}`}
-      >
-        <MessageCircle size={28} />
-      </button>
+      {/* Floating Action Button — hidden when driven by HybridChat */}
+      {!hideFab && (
+        <button 
+          onClick={() => setOpen(true)}
+          className={`fixed bottom-24 right-5 z-50 p-4 bg-yellow-500 text-black rounded-full shadow-2xl hover:scale-105 transition-transform duration-300 md:bottom-8 md:right-6 ${isOpen ? 'hidden' : 'block'}`}
+        >
+          <MessageCircle size={28} />
+        </button>
+      )}
 
-      {/* Chat Window */}
+      {/* Chat Window — sits above mobile bottom nav */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 w-[350px] sm:w-[400px] h-[550px] max-h-[85vh] bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed bottom-24 right-3 z-50 flex h-[min(550px,70vh)] w-[min(350px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl sm:w-[400px] md:bottom-8 md:right-6">
           
           {/* Header */}
           <div className="bg-zinc-900 border-b border-zinc-800 p-4 flex justify-between items-center">
@@ -91,7 +114,7 @@ export default function ChatConcierge() {
                 </p>
               </div>
             </div>
-            <button onClick={() => setIsOpen(false)} className="text-zinc-400 hover:text-white transition">
+            <button onClick={() => setOpen(false)} className="text-zinc-400 hover:text-white transition">
               <X size={20} />
             </button>
           </div>

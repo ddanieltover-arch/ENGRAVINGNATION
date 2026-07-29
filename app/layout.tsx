@@ -7,8 +7,6 @@ import { Analytics } from '@vercel/analytics/react';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap' });
 
-import LazyChatConcierge from '@/components/LazyChatConcierge';
-
 export const metadata: Metadata = {
   metadataBase: new URL('https://engravingnation.store'),
   title: {
@@ -201,7 +199,6 @@ export default function RootLayout({
       </head>
       <body className="font-sans min-h-screen flex flex-col antialiased bg-[#0a0a0a] text-white">
         {children}
-        <LazyChatConcierge />
         <Analytics />
       </body>
     </html>

@@ -2,6 +2,10 @@
 
 import Script from 'next/script';
 
+/**
+ * Loads Tawk.to with the default floating widget hidden.
+ * Open via HybridChat → Live Chat (Tawk_API.showWidget + maximize).
+ */
 export default function TawkChat() {
   return (
     <Script
@@ -10,11 +14,11 @@ export default function TawkChat() {
       dangerouslySetInnerHTML={{
         __html: `
           var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-          Tawk_API.customStyle = {
-            visibility: {
-              desktop: { xOffset: 20, yOffset: 100 },
-              mobile: { xOffset: 10, yOffset: 160 }
-            }
+          Tawk_API.onLoad = function () {
+            try { Tawk_API.hideWidget(); } catch (e) {}
+          };
+          Tawk_API.onChatMinimized = function () {
+            try { Tawk_API.hideWidget(); } catch (e) {}
           };
           (function(){
             var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];

@@ -110,9 +110,9 @@ async function run() {
     const year = product.name.includes('07-13') ? '2012' : (product.name.includes('99-06') ? '2004' : '2023');
     const vehicle = product.name.toLowerCase().includes('gmc') ? 'GMC Sierra' : (product.name.toLowerCase().includes('chevy') ? 'Silverado' : 'truck');
 
-    // Generate 20 Unique Reviews if missing
-    if (!product.reviews || product.reviews.length === 0) {
-      product.reviews = generateReviews(product.name, category, year, vehicle);
+    // Reviews are managed per-product manually — do not auto-generate placeholders
+    if (!product.reviews) {
+      product.reviews = [];
     }
 
     // Inject Internal Links (Strategic)

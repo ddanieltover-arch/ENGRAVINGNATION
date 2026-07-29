@@ -39,37 +39,42 @@ export async function uploadReviewPhoto(file: File, productId: string): Promise<
 }
 
 /**
- * Adds a new review to a product's JSONB reviews column
+ * Adds a new review to a product (stored in dimensions.customer_reviews).
  */
 export async function addReviewToProduct(productId: string, review: ReviewData) {
-  // 1. Fetch current reviews
   const { data: product, error: fetchError } = await supabaseAdmin
     .from('products')
-    .select('reviews')
+    .select('id, dimensions')
     .eq('id', productId)
-    .single();
+    .maybeSingle();
 
   if (fetchError || !product) {
     console.error('Error fetching product reviews:', fetchError);
     throw new Error('Product not found');
   }
 
-  const currentReviews = Array.isArray(product.reviews) ? product.reviews : [];
+  const dimensions =
+    product.dimensions && typeof product.dimensions === 'object' && !Array.isArray(product.dimensions)
+      ? { ...(product.dimensions as Record<string, unknown>) }
+      : {};
+  const currentReviews = Array.isArray(dimensions.customer_reviews)
+    ? dimensions.customer_reviews
+    : [];
   
-  // 2. Prepare new review with default date if not provided
   const newReview = {
     ...review,
     id: `rev_${Date.now()}`,
     date: review.date || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-    // SEO optimization: generated photo alts based on product context
-    imageAlts: review.images?.map(url => `Custom engraving review photo by ${review.author}`) || []
+    imageAlts: review.images?.map(() => `Custom engraving review photo by ${review.author}`) || []
   };
 
-  // 3. Update product with new reviews array
   const { error: updateError } = await supabaseAdmin
     .from('products')
-    .update({ 
-      reviews: [newReview, ...currentReviews] 
+    .update({
+      dimensions: {
+        ...dimensions,
+        customer_reviews: [newReview, ...currentReviews],
+      },
     })
     .eq('id', productId);
 

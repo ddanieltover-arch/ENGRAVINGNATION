@@ -37,8 +37,22 @@ export function saveJsonData(filePath: string, data: any) {
 
 function formatProduct(p: any) {
   if (!p) return null;
+
+  // Reviews may live in products.reviews (preferred) or dimensions.customer_reviews
+  // until the dedicated column migration is applied.
+  const dimensions =
+    p.dimensions && typeof p.dimensions === 'object' && !Array.isArray(p.dimensions)
+      ? { ...p.dimensions }
+      : {};
+  const embeddedReviews = Array.isArray(dimensions.customer_reviews)
+    ? dimensions.customer_reviews
+    : [];
+  delete dimensions.customer_reviews;
+
   return {
     ...p,
+    dimensions,
+    reviews: Array.isArray(p.reviews) ? p.reviews : embeddedReviews,
     price: Number(p.price),
     regular_price: p.regular_price ? Number(p.regular_price) : Number(p.price),
     images: p.product_images 
@@ -134,9 +148,11 @@ export async function getSettings() {
   }
   
   // Return the merged settings, ensuring arrays exist
+  const dims = { ...(data.dimensions || {}) };
+  delete dims.customer_reviews;
   return {
     ...DEFAULT_SETTINGS,
-    ...(data.dimensions || {})
+    ...dims
   };
 }
 
