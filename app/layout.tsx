@@ -30,10 +30,10 @@ export const metadata: Metadata = {
     siteName: 'Engraving Nation',
     images: [
       {
-        url: '/images/products/candy_red_gmc.png',
+        url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Engraving Nation Custom Emblems',
+        alt: 'Engraving Nation',
       },
     ],
     locale: 'en_US',
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Engraving Nation | Custom Automotive Emblems',
     description: 'Elevate your vehicle with custom engraved emblems and accessories.',
-    images: ['/images/products/candy_red_gmc.png'],
+    images: ['/og-image.png'],
   },
   robots: {
     index: true,
@@ -60,7 +60,14 @@ export const metadata: Metadata = {
     canonical: 'https://engravingnation.store',
   },
   icons: {
-    apple: '/icon.png',
+    icon: [
+      { url: '/favicon-16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icon.png', sizes: '512x512', type: 'image/png' }],
+    shortcut: '/favicon.png',
   },
   verification: {
     google: 'AZZ1u6u8rhM5vzOBwxamuspwz-B5KebW0Kz2Cp6quHs',
@@ -103,7 +110,7 @@ export default function RootLayout({
     '@type': 'LocalBusiness',
     name: 'Engraving Nation',
     description: 'Premier provider of custom hand-engraved automotive emblems, mirror caps, and accessories for Chevy, Ford, GMC, and RAM trucks.',
-    image: 'https://engravingnation.store/images/products/candy_red_gmc.png',
+    image: 'https://engravingnation.store/og-image.png',
     '@id': 'https://engravingnation.store',
     url: 'https://engravingnation.store',
     telephone: '+1-262-686-5628',

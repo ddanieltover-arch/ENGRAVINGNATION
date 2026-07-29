@@ -35,6 +35,17 @@ export function saveJsonData(filePath: string, data: any) {
 
 // --- New Supabase Methods ---
 
+function parseReviewDate(date: unknown): number {
+  if (typeof date !== 'string' || !date.trim()) return 0;
+  const t = Date.parse(date);
+  return Number.isFinite(t) ? t : 0;
+}
+
+/** Newest review first (descending by date). */
+export function sortReviewsNewestFirst<T extends { date?: string }>(reviews: T[]): T[] {
+  return [...reviews].sort((a, b) => parseReviewDate(b.date) - parseReviewDate(a.date));
+}
+
 function formatProduct(p: any) {
   if (!p) return null;
 
@@ -49,10 +60,12 @@ function formatProduct(p: any) {
     : [];
   delete dimensions.customer_reviews;
 
+  const reviews = Array.isArray(p.reviews) ? p.reviews : embeddedReviews;
+
   return {
     ...p,
     dimensions,
-    reviews: Array.isArray(p.reviews) ? p.reviews : embeddedReviews,
+    reviews: sortReviewsNewestFirst(reviews),
     price: Number(p.price),
     regular_price: p.regular_price ? Number(p.regular_price) : Number(p.price),
     images: p.product_images 

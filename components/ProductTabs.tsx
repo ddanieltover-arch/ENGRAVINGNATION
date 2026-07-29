@@ -26,15 +26,25 @@ interface ProductTabsProps {
   relatedProducts?: any[];
 }
 
+function reviewDateMs(date?: string): number {
+  if (!date) return 0;
+  const t = Date.parse(date);
+  return Number.isFinite(t) ? t : 0;
+}
+
+function sortReviewsNewestFirst(list: Review[]): Review[] {
+  return [...list].sort((a, b) => reviewDateMs(b.date) - reviewDateMs(a.date));
+}
+
 export default function ProductTabs({ productId, productSlug, productName, description, reviews, relatedProducts = [] }: ProductTabsProps) {
   const [activeTab, setActiveTab] = useState<'description' | 'reviews' | 'related'>('description');
-  const [localReviews, setLocalReviews] = useState<Review[]>(reviews || []);
+  const [localReviews, setLocalReviews] = useState<Review[]>(() => sortReviewsNewestFirst(reviews || []));
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  const displayReviews = localReviews;
+  const displayReviews = sortReviewsNewestFirst(localReviews);
   
   const handleReviewSuccess = (newReview: any) => {
-    setLocalReviews(prev => [newReview, ...prev]);
+    setLocalReviews(prev => sortReviewsNewestFirst([newReview, ...prev]));
   };
   
   // Calculate average rating if we have reviews
