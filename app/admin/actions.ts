@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { CANONICAL_MAKES } from '@/lib/catalog';
 import { 
   getProducts as fetchProducts, 
   upsertProduct, 
@@ -18,6 +19,22 @@ import {
 } from '@/lib/data';
 import { sendEmail } from '@/lib/email';
 import { orderStatusUpdateTemplate } from '@/lib/email-templates';
+
+function revalidateCatalog(slug?: string) {
+  revalidatePath('/admin/products');
+  revalidatePath('/');
+  revalidatePath('/products');
+  for (const make of CANONICAL_MAKES) {
+    revalidatePath(`/products/make/${make}`);
+  }
+  if (slug) {
+    revalidatePath(`/products/${slug}`);
+  }
+  revalidatePath('/chevy-emblem');
+  revalidatePath('/chevy-bowtie');
+  revalidatePath('/corvette-emblem');
+  revalidatePath('/sitemap.xml');
+}
 
 export async function createProduct(formData: FormData) {
   const name = formData.get('name') as string;
@@ -45,8 +62,7 @@ export async function createProduct(formData: FormData) {
       }
     }
 
-    revalidatePath('/admin/products');
-    revalidatePath('/products');
+    revalidateCatalog(slug);
     return { success: true };
   } catch (error: any) {
     return { error: error.message };
@@ -82,10 +98,8 @@ export async function updateProduct(id: string, formData: FormData) {
       }
     }
 
-    revalidatePath('/admin/products');
+    revalidateCatalog(updatedProduct?.slug);
     revalidatePath(`/admin/products/${id}`);
-    revalidatePath('/products');
-    revalidatePath('/');
     return { success: true };
   } catch (error: any) {
     console.error('Update product error:', error);
@@ -96,8 +110,7 @@ export async function updateProduct(id: string, formData: FormData) {
 export async function deleteProduct(id: string) {
   try {
     await removeProduct(id);
-    revalidatePath('/admin/products');
-    revalidatePath('/products');
+    revalidateCatalog();
     return { success: true };
   } catch (error: any) {
     return { error: error.message };

@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next';
 import { getProducts, getArticles } from '@/lib/data';
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://engravingnation.store';
   const priorityRoutes: Record<string, number> = {

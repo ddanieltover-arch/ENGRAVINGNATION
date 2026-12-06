@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   allowedDevOrigins: ['172.20.10.5', 'localhost:3001'],
   images: {
+    minimumCacheTTL: 2592000, // 30 days to reduce image optimization transformations
+    formats: ['image/webp'],
     remotePatterns: [
       {
         protocol: 'https',
@@ -18,8 +20,41 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: '/products',
+        has: [
+          {
+            type: 'query',
+            key: 'make',
+            value: '(?<make>Chevrolet|GMC|Ford|RAM|Ram)',
+          },
+        ],
+        missing: [
+          { type: 'query', key: 'category' },
+          { type: 'query', key: 'model' },
+          { type: 'query', key: 'year' },
+          { type: 'query', key: 'search' },
+        ],
+        destination: '/products/make/:make',
+      },
+    ];
+  },
   async redirects() {
     return [
+      // Enforce non-www domain canonicalization at the CDN edge without middleware
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'www.engravingnation.store',
+          },
+        ],
+        destination: 'https://engravingnation.store/:path*',
+        permanent: true,
+      },
       // Old WooCommerce category pages → new filtered product pages
       {
         source: '/product-category/chevy-emblems',

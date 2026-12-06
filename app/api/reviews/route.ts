@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
 
     // Reviews are stored in dimensions.customer_reviews (products.reviews column
     // was never migrated). Prefer slug — stable across environments.
-    let query = supabaseAdmin.from('products').select('id, name, dimensions');
+    let query = supabaseAdmin.from('products').select('id, name, slug, dimensions');
     query = productSlug ? query.eq('slug', productSlug) : query.eq('id', productId);
 
     const { data: product, error: fetchError } = await query.maybeSingle();
@@ -62,6 +63,10 @@ export async function POST(request: Request) {
     if (updateError) {
       console.error('Review update failed:', updateError);
       return NextResponse.json({ error: 'Failed to update reviews' }, { status: 500 });
+    }
+
+    if (product.slug) {
+      revalidatePath(`/products/${product.slug}`);
     }
 
     return NextResponse.json({ success: true, review: newReview });

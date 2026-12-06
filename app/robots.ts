@@ -15,6 +15,10 @@ export default function robots(): MetadataRoute.Robots {
           '/cart',
           '/checkout',
           '/payment',
+          '/*?*model=',
+          '/*?*year=',
+          '/*?*category=',
+          '/*?*search=',
         ],
       },
       {

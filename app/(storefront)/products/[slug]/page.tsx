@@ -67,7 +67,14 @@ export async function generateMetadata(
   };
 }
 
-export const revalidate = 0;
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const products = await getProducts();
+  return products
+    .filter((p: { slug?: string }) => Boolean(p?.slug))
+    .map((p: { slug: string }) => ({ slug: p.slug }));
+}
 
 export default async function ProductDetailPage({ 
   params 

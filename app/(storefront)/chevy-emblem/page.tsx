@@ -6,6 +6,8 @@ import { buildPageMetadata } from '@/lib/seo/metadata';
 import RelatedGuideLinks from '@/components/RelatedGuideLinks';
 import HubProductPicks from '@/components/HubProductPicks';
 
+export const revalidate = 3600;
+
 type VehicleFitment = { make?: string };
 type LandingProduct = {
   slug: string;

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { cache } from 'react';
 import { supabase, createServiceClient } from './supabase';
 
 export const PRODUCTS_FILE = path.join(process.cwd(), 'data/products.json');
@@ -82,7 +83,7 @@ function formatProduct(p: any) {
   };
 }
 
-export async function getProducts() {
+export const getProducts = cache(async () => {
   const { data, error } = await supabase
     .from('products')
     .select('*, product_images(*), categories(*), product_fitments(vehicle_fitments(*))')
@@ -90,9 +91,9 @@ export async function getProducts() {
   if (error) throw error;
   
   return data.map(p => formatProduct(p));
-}
+});
 
-export async function getProductBySlug(slug: string) {
+export const getProductBySlug = cache(async (slug: string) => {
   const { data, error } = await supabase
     .from('products')
     .select('*, product_images(*), categories(*), product_fitments(vehicle_fitments(*))')
@@ -101,9 +102,9 @@ export async function getProductBySlug(slug: string) {
   if (error) return null;
   
   return formatProduct(data);
-}
+});
 
-export async function getArticles() {
+export const getArticles = cache(async () => {
   const { data, error } = await supabase
     .from('articles')
     .select('*')
@@ -119,9 +120,9 @@ export async function getArticles() {
   });
 
   return filtered;
-}
+});
 
-export async function getArticleBySlug(slug: string) {
+export const getArticleBySlug = cache(async (slug: string) => {
   const { data, error } = await supabase
     .from('articles')
     .select('*')
@@ -130,7 +131,7 @@ export async function getArticleBySlug(slug: string) {
   
   if (error) return null;
   return data;
-}
+});
 
 const DEFAULT_SETTINGS = {
   payment_methods: [
@@ -147,7 +148,7 @@ const DEFAULT_SETTINGS = {
   ]
 };
 
-export async function getSettings() {
+export const getSettings = cache(async () => {
   const { data, error } = await supabase
     .from('products')
     .select('dimensions')
@@ -167,7 +168,7 @@ export async function getSettings() {
     ...DEFAULT_SETTINGS,
     ...dims
   };
-}
+});
 
 export async function updateSettings(newSettings: any) {
   const serviceClient = createServiceClient();

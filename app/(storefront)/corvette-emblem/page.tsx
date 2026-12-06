@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { getProducts } from '@/lib/data';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 
+export const revalidate = 3600;
+
 type LandingProduct = {
   slug: string;
   name: string;

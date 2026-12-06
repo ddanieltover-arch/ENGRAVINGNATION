@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export default async function CheckoutPage() {
   const settings = await getSettings();

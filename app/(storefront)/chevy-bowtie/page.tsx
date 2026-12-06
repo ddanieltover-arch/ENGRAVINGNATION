@@ -5,6 +5,8 @@ import { getProducts } from '@/lib/data';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import RelatedGuideLinks from '@/components/RelatedGuideLinks';
 
+export const revalidate = 3600;
+
 type LandingProduct = {
   slug: string;
   name: string;

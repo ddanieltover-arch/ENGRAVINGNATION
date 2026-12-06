@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { getArticles } from '@/lib/data';
 import ArticleList from '@/components/ArticleList';
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: 'The Journal | Automotive Guides & Inspiration',
   description: 'Deep dives into automotive craftsmanship, installation guides, and custom build inspiration for Chevy, GMC, and Ford enthusiasts.',

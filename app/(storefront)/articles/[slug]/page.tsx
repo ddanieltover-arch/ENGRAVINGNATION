@@ -7,6 +7,15 @@ import { notFound } from 'next/navigation';
 import { getArticleBySlug, getArticles } from '@/lib/data';
 import { ChevronLeft, Calendar, User, Tag, Clock } from 'lucide-react';
 
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const articles = await getArticles();
+  return articles
+    .filter((a: { slug?: string }) => Boolean(a?.slug))
+    .map((a: { slug: string }) => ({ slug: a.slug }));
+}
+
 interface Props {
   params: Promise<{ slug: string }>;
 }
